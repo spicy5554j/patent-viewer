@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>浚渫技術 特許一覧</title>
+<style>
+  :root {
+    --primary: #1a5276;
+    --primary-light: #2980b9;
+    --bg: #f5f7fa;
+    --card-bg: #ffffff;
+    --text: #2c3e50;
+    --text-light: #5d6d7e;
+    --border: #d5dbdb;
+    --accent: #e74c3c;
+    --tag-bg: #eaf2f8;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Meiryo", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  /* ヘッダー */
+  header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+    color: #fff;
+    padding: 24px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  }
+  header h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: .05em;
+  }
+  header .subtitle {
+    font-size: .78rem;
+    opacity: .85;
+    margin-top: 2px;
+  }
+
+  /* 戻るボタン */
+  .back-btn {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: .85rem;
+    cursor: pointer;
+    margin-bottom: 8px;
+    padding: 4px 0;
+  }
+  .back-btn:hover { opacity: .8; }
+  .back-btn svg { width: 18px; height: 18px; fill: #fff; }
+
+  /* メインコンテンツ */
+  main { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* 目次 */
+  #toc .toc-item {
+    background: var(--card-bg);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: transform .15s, box-shadow .15s;
+    border-left: 4px solid var(--primary-light);
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  #toc .toc-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.1);
+  }
+  #toc .toc-item:active { transform: scale(.98); }
+  .toc-num {
+    font-size: .72rem;
+    color: var(--primary-light);
+    font-weight: 700;
+    letter-spacing: .04em;
+  }
+  .toc-title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .toc-holder {
+    font-size: .78rem;
+    color: var(--text-light);
+    margin-top: 4px;
+  }
+  .toc-arrow {
+    float: right;
+    color: var(--border);
+    font-size: 1.4rem;
+    margin-top: 8px;
+  }
+
+  /* 詳細ページ */
+  .detail { display: none; }
+  .detail.active { display: block; animation: fadeIn .25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .detail-header {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .detail-header .patent-no {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 4px;
+    letter-spacing: .04em;
+  }
+  .detail-header h2 {
+    font-size: 1.15rem;
+    margin-top: 10px;
+    line-height: 1.5;
+  }
+  .detail-header .holder {
+    font-size: .82rem;
+    color: var(--text-light);
+    margin-top: 8px;
+  }
+
+  /* セクションカード */
+  .section-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .section-card h3 {
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: 2px solid var(--tag-bg);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+  .section-card p, .section-card li {
+    font-size: .88rem;
+    line-height: 1.8;
+  }
+  .section-card ul {
+    padding-left: 1.2em;
+  }
+  .section-card li { margin-bottom: 6px; }
+
+  /* 請求項ボックス */
+  .claim-box {
+    background: #fdfefe;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: .82rem;
+    line-height: 1.9;
+    color: var(--text);
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .claim-toggle {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: .78rem;
+    color: var(--primary-light);
+    cursor: pointer;
+    border: none;
+    background: none;
+    font-weight: 600;
+  }
+
+  /* 図面 */
+  .figure-card {
+    background: var(--card-bg);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    text-align: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,.06);
+  }
+  .figure-card h3 {
+    font-size: .88rem;
+    font-weight: 700;
+    color: var(--primary);
+    border-bottom: 2px solid var(--tag-bg);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+  .figure-card img {
+    max-width: 100%;
+    max-height: 420px;
+    border: 1px solid #eee;
+    border-radius: 6px;
+    background: #fff;
+  }
+  .figure-card .fig-caption {
+    font-size: .78rem;
+    color: var(--text-light);
+    margin-top: 8px;
+  }
+  .no-figure {
+    padding: 40px 20px;
+    color: var(--text-light);
+    font-size: .85rem;
+  }
+
+  /* ナビゲーション */
+  .nav-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .nav-buttons button {
+    flex: 1;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--card-bg);
+    font-size: .82rem;
+    cursor: pointer;
+    color: var(--primary);
+    font-weight: 600;
+    transition: background .15s;
+  }
+  .nav-buttons button:hover { background: var(--tag-bg); }
+  .nav-buttons button:disabled { opacity: .35; cursor: default; }
+
+  /* フッター */
+  footer {
+    text-align: center;
+    padding: 20px;
+    font-size: .72rem;
+    color: var(--text-light);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <button class="back-btn" id="backBtn" onclick="showToc()">
+    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg>
+    目次に戻る
+  </button>
+  <h1>浚渫技術 特許一覧</h1>
+  <div class="subtitle">全8件 — 課題・請求項・効果・図面</div>
+</header>
+
+<main>
+  <!-- ===== 目次 ===== -->
+  <div id="toc"></div>
+
+  <!-- ===== 詳細ページ（JSで生成） ===== -->
+  <div id="details"></div>
+</main>
+
+<footer>特許情報は Google Patents より取得（2026年4月1日時点）</footer>
+
+<script>
+const patents = [
+  {
+    id: "7795585",
+    no: "特許第7795585号",
+    title: "浚渫土砂の運搬方法",
+    holder: "吉田組、東亜建設工業、東レ建設、五洋建設、本間組、大本組、青木あすなろ建設",
+    problem: "ダム湖の水位が年間を通じて大きく変位するため、浚渫作業中に同じ場所で継続的に陸揚げ・搬送することが困難であった。搬出口が離れた箇所にしか設けられない場合、搬出中は浚渫作業を停止せざるを得ず、作業効率が大きく低下していた。",
+    claim: "ダム湖底部の土砂を浚渫した際に生じた浚渫土砂を前記ダム湖外に搬出する浚渫土砂の運搬方法において、前記ダム湖の水位が低くなる時に水上に露出し、水位が高くなる時に水面下に没するダム湖底部に予め仮置き場を設置しておき、前記ダム湖の水位が高く、前記ダム湖底部が水面下に没している時に浚渫した土砂を前記仮置き場に水上より投入し、前記ダム湖底部を浚渫して生じた浚渫土砂を前記仮置き場に投入して仮置きしておき、前記水位が低く前記ダム湖底部が水上に露出した時に前記仮置き場に堆積した前記浚渫土砂を湖外に搬出することを特徴としてなる浚渫土砂の運搬方法。",
+    effects: [
+      "年間を通じて同じ施工機械を用い、切れ目のない施工計画が可能",
+      "仮置き場への保管により、搬出量を超えた浚渫が可能で稼働日数が増加",
+      "年間浚渫量の向上と運搬作業の効率化を実現"
+    ],
+    figure: null,
+    figCaption: "（Google Patentsへの画像データ未反映のため取得不可）"
+  },
+  {
+    id: "7701838",
+    no: "特許第7701838号",
+    title: "浚渫施工管理システム及び浚渫施工管理方法",
+    holder: "東レエンジニアリング（原出願人：東洋建設）",
+    problem: "ポンプ浚渫工ではスイング管理とラダー深度管理を同時に行う必要があり、オペレータが複数の計器類を確認しながら繊細な操作を行うため、集中力が必要で作業負担が大きかった。また、オペレータの技量や経験に応じて施工精度に差が生じていた。",
+    claim: "少なくとも一方の側端が法面で形成される凹路を水底に構築するために、上下方向に揺動可能に船首に取り付けられたラダーを、船尾に設けられたスパッドを中心として船体ごと前記凹路の幅方向にスイングしながら、前記ラダーの先端に設けられたカッターにより水底の土砂を掘削し、掘削した土砂をポンプにより吸い込んで圧送するポンプ浚渫船の浚渫施工管理システムであって、位置計測手段と、潮位計と、複数のセンサと、演算管理手段と、制御手段とを含み、前記演算管理手段は、手動浚渫作業時に操作ログを記録する学習モードと、前記操作ログに基づいて制御データを算出する自動制御モードとに切り替え可能に構成され、前記凹路を幅方向に沿って複数のエリアへ仮想的に分割し、エリア毎に操作ログを記録・制御データを算出する浚渫施工管理システム。",
+    effects: [
+      "熟練オペレータの動きを再現し、技量に依存しない高精度なポンプ浚渫が可能",
+      "スイング速度やラダー深度の繊細な操作から解放され、作業負担を大幅に軽減",
+      "エリアごとの特徴を反映した操作ログにより施工精度が向上"
+    ],
+    figure: "https://patentimages.storage.googleapis.com/2e/74/ac/23e4c3dfdf63f1/0007701838000001.png",
+    figCaption: "【図1】浚渫施工管理システムのブロック構成図"
+  },
+  {
+    id: "7103907",
+    no: "特許第7103907号",
+    title: "浚渫施工管理システム及び浚渫施工管理方法（3D表示）",
+    holder: "東レエンジニアリング（原出願人：東洋建設）",
+    problem: "ポンプ浚渫のラダー深度調整は、スイング動作・潮位変動・船体喫水等の影響を考慮する必要があり、オペレータに高い技量と豊富な経験が求められていた。施工状況の把握も限定的だった。",
+    claim: "ポンプ浚渫船の浚渫施工管理システムであって、位置計測手段と、潮位計と、複数のセンサと、演算管理手段と、表示手段と、ラダーウィンチを制御する制御手段とを含み、前記演算管理手段は施工範囲の設計浚渫深度に応じたカッター管理深度を設定し、カッターの位置・深度を算出し、施工前水底深度・設計浚渫深度・カッター管理深度・現在水底深度をメッシュで管理し、前記表示手段は選択された深度情報を深度に応じて色を変化させながら3次元カラー立体表示として表示する浚渫施工管理システム。",
+    effects: [
+      "カッター管理深度に従うリアルタイム制御で、設計浚渫深度通りの高精度浚渫を実現",
+      "メッシュ管理により管理密度向上・出来形管理の効率化",
+      "施工状況の3次元「見える化」により状況判断の迅速化・高度化"
+    ],
+    figure: "https://patentimages.storage.googleapis.com/dc/e1/66/2b891ba6ed505e/0007103907000001.png",
+    figCaption: "【図1】浚渫施工管理システムのブロック構成図（3D表示機能付き）"
+  },
+  {
+    id: "6832655",
+    no: "特許第6832655号",
+    title: "浚渫ポンプの軸系装置",
+    holder: "東レエンジニアリング、ダイハツインフィニア製造（原出願人：東洋建設、ダイハツディーゼル製造）",
+    problem: "従来の軸系装置は電磁クラッチを安全装置として採用していたため、電力供給のための設備とメンテナンスが煩雑化し、浚渫ポンプ作動中の電力消費量も増大していた。",
+    claim: "ポンプ浚渫船に設置された原動機の動力を、トルクリミッタを介して浚渫ポンプに伝達させ、前記トルクリミッタは、作動時に突出されたリセットピンを突出前の状態に戻すことで断続状態から接続状態へ復帰する機械式トルクリミッタであることを特徴とする浚渫ポンプの軸系装置。",
+    effects: [
+      "電力供給不要で設備・メンテナンスをシンプル化",
+      "消費電力量の削減",
+      "浚渫作業の迅速な再開が可能",
+      "必要に応じた断続トルクの調整が可能"
+    ],
+    figure: "https://patentimages.storage.googleapis.com/7f/6a/31/938d0c02cb7487/0006832655-2.png",
+    figCaption: "【図1】軸系装置の側面図（原動機・トルクリミッタ・浚渫ポンプ）"
+  },
+  {
+    id: "6429489",
+    no: "特許第6429489号",
+    title: "浚渫作業システム及び浚渫作業方法",
+    holder: "東レエンジニアリング（原出願人：東洋建設）",
+    problem: "低空頭環境での浚渫作業において、既設構造物との接触を防止する従来手段（防護材設置・警報・ポンプ浚渫変更）は、いずれも施工能力の低下や接触防止の確実性不足の問題があった。",
+    claim: "既設の高架物により低空頭に制限される範囲で浚渫作業を行うシステムであって、作業台船と、重機と、接近検出手段と、動作制限手段と、制御手段とを含み、台船位置測定手段・台船姿勢測定手段・重機姿勢測定手段・潮位測定手段の測定結果から位置関係を算出する第1の接近検出手段と、作業機に設置された接触による第2の接近検出手段とを備え、第1の接近段階で注意喚起、第2の接近段階で動作制限を行う浚渫作業システム。",
+    effects: [
+      "第1・第2の二重検出により接触防止の確実性を向上",
+      "検出範囲まで施工空間を確保でき、施工能力が低減しない",
+      "二段階対応により施工空間を最大限に利用しながら接触を防止",
+      "各種センサで潮位変動等を加味し、位置関係の算出精度を向上"
+    ],
+    figure: "https://patentimages.storage.googleapis.com/3b/38/64/078186fe16c5bf/JP6429489B2.pdf",
+    figIsPdf: true,
+    figCaption: "【図1】浚渫作業システムの全体構成図（低空頭環境での作業台船・バックホウ・接近検出手段の配置）"
+  },
+  {
+    id: "5703110",
+    no: "特許第5703110号",
+    title: "埋設型有孔管による固定式浚渫装置と浚渫工法",
+    holder: "吉田組、東亜建設工業、東レ建設、五洋建設、歌舞伎建設、本間組、大本組、青木あすなろ建設",
+    problem: "従来の埋設型有孔管工法は、大土厚に対して土砂の粘性やアーチアクション効果により吸引が困難になり、障害物による管内閉塞で維持管理コストが嵩み、掘削・埋設作業による施工コスト増大の問題があった。",
+    claim: "管の長手方向に沿って適宜間隔で孔を設けた有孔部を有する有孔管による固定式浚渫装置であって、前記有孔部の上流側に配設され水中の水を管内に吸水する吸水部と、水面下の堆積土砂の中に鉛直に埋設される前記有孔管の有孔部と、前記有孔部後端から折り返され堆積土砂の上に配置され浚渫地域の外部へと排砂する輸送部とでなり、前記吸水部の端部における開口部に遠隔操作によって開閉量を変化させて管内流量を制御できるバルブが設けられていることを特徴とする埋設型有孔管による固定式浚渫装置。",
+    effects: [
+      "有孔部の鉛直配置で大土厚を複数層に分割して吸引可能",
+      "障害物が下方向に移動するため吸引リスクが低減",
+      "バルブによる流量制御で脈動流効果を生み管内閉塞を回避",
+      "杭打設のみで施工可能となり施工性が大幅に向上"
+    ],
+    figure: "https://patentimages.storage.googleapis.com/02/66/8b/48e4507fe65f35/0005703110-2.png",
+    figCaption: "【図1】固定式浚渫装置の全体斜視図および断面図"
+  },
+  {
+    id: "5510648",
+    no: "特許第5510648号",
+    title: "浚渫船",
+    holder: "東レエンジニアリング（原出願人：東洋建設）",
+    problem: "従来の水圧センサーによるカッター深度計測は、波の影響で深度表示が変動し、突発的衝撃でゼロ点がずれると作業中断して大気圧補正が必要となり、1台の故障で深度表示が不能になる問題があった。",
+    claim: "上下方向に揺動自在で先端部にカッターを有するラダーを備え、該ラダーの揺動支点が水面から上方に位置する浚渫船であって、前記ラダーの基端部の上面で前記揺動支点に近接して海水に水没しない位置に取り付けられた傾斜計と、前記ラダーの揺動支点の水面からの高さを計測する計測手段とを備え、前記計測手段は、揺動支点との上下方向の距離が揺動に対して変位せず、前記揺動支点に近接した船本体から吊り下げられて水中に没水した位置に配置される水圧センサーで構成されることを特徴とする浚渫船。",
+    effects: [
+      "傾斜計は波の影響を受けず、水圧センサーも波の影響を最小限に抑え、カッター深度を高精度に算出",
+      "計測センサーにトラブルが発生してもラダーを上昇させる必要がなく、作業中断なく対応可能"
+    ],
+    figure: "https://patentimages.storage.googleapis.com/d4/a8/d0/9b746c2de5f943/0005510648-2.png",
+    figCaption: "【図1】浚渫船の概略側面図（傾斜計・水圧センサーの配置）"
+  },
+  {
+    id: "5318013",
+    no: "特許第5318013号",
+    title: "浚渫土の改質方法",
+    holder: "JFEスチール、日本製鉄、東亜建設工業、東レエンジニアリング、五洋建設",
+    problem: "鉄鋼スラグを浚渫土に混合して水域環境修復材として使用する際、スラグに含まれる高いCaO分により接触する海水のpHが上昇する懸念があり、従来技術では適切に抑制できなかった。",
+    claim: "鉄鋼スラグを混合することで浚渫土の改質を行う方法において、細粒分含有率が60質量％以上の浚渫土に対して、遊離CaO含有量が0.5～15.0質量％の製鋼スラグを、浚渫土と鉄鋼スラグの混合材のフロー値が8.5～23.0cmとなり、且つ混合材中の製鋼スラグの混合率が10～50実容積％となるように混合することを特徴とする浚渫土の改質方法。",
+    effects: [
+      "適量の遊離CaOを含有するスラグと流動性の最適化により海水pH上昇を抑制",
+      "従来使用できなかった浚渫土の有効利用が可能",
+      "鉄鋼スラグもエージング処理不要で経済的に活用"
+    ],
+    figure: "https://patentimages.storage.googleapis.com/19/61/4b/e17eef7f1e1d53/0005318013-3.png",
+    figCaption: "【図1】鉄鋼スラグの遊離CaO含有量と浸漬液のpHの関係"
+  }
+];
+
+// 目次を生成
+function renderToc() {
+  const toc = document.getElementById("toc");
+  toc.innerHTML = patents.map((p, i) => `
+    <div class="toc-item" onclick="showDetail(${i})">
+      <span class="toc-arrow">›</span>
+      <div class="toc-num">${p.no}</div>
+      <div class="toc-title">${p.title}</div>
+      <div class="toc-holder">${p.holder}</div>
+    </div>
+  `).join("");
+}
+
+// 詳細ページを生成
+function renderDetails() {
+  const container = document.getElementById("details");
+  container.innerHTML = patents.map((p, i) => {
+    let figHtml;
+    if (p.figIsPdf) {
+      figHtml = `<div class="no-figure">${p.figCaption}<br><br><a href="${p.figure}" target="_blank" style="color:var(--primary-light);font-weight:600;">PDF全文を表示</a></div>`;
+    } else if (p.figure) {
+      figHtml = `<img src="${p.figure}" alt="${p.title} 代表図" loading="lazy"><div class="fig-caption">${p.figCaption}</div>`;
+    } else {
+      figHtml = `<div class="no-figure">${p.figCaption}</div>`;
+    }
+
+    return `
+    <div class="detail" id="detail-${i}">
+      <div class="detail-header">
+        <span class="patent-no">${p.no}</span>
+        <h2>${p.title}</h2>
+        <div class="holder">${p.holder}</div>
+      </div>
+
+      <div class="figure-card">
+        <h3>代表図</h3>
+        ${figHtml}
+      </div>
+
+      <div class="section-card">
+        <h3>課題認識</h3>
+        <p>${p.problem}</p>
+      </div>
+
+      <div class="section-card">
+        <h3>請求項1</h3>
+        <div class="claim-box" id="claim-${i}" style="max-height:120px;">${p.claim}</div>
+        <button class="claim-toggle" onclick="toggleClaim(${i})">全文を表示 ▼</button>
+      </div>
+
+      <div class="section-card">
+        <h3>発明の効果</h3>
+        <ul>${p.effects.map(e => `<li>${e}</li>`).join("")}</ul>
+      </div>
+
+      <div class="nav-buttons">
+        <button onclick="showDetail(${i-1})" ${i === 0 ? 'disabled' : ''}>← 前の特許</button>
+        <button onclick="showToc()">目次</button>
+        <button onclick="showDetail(${i+1})" ${i === patents.length - 1 ? 'disabled' : ''}>次の特許 →</button>
+      </div>
+    </div>
+    `;
+  }).join("");
+}
+
+function showDetail(idx) {
+  if (idx < 0 || idx >= patents.length) return;
+  document.getElementById("toc").style.display = "none";
+  document.querySelectorAll(".detail").forEach(d => d.classList.remove("active"));
+  document.getElementById(`detail-${idx}`).classList.add("active");
+  document.getElementById("backBtn").style.display = "flex";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function showToc() {
+  document.querySelectorAll(".detail").forEach(d => d.classList.remove("active"));
+  document.getElementById("toc").style.display = "block";
+  document.getElementById("backBtn").style.display = "none";
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function toggleClaim(idx) {
+  const box = document.getElementById(`claim-${idx}`);
+  const btn = box.nextElementSibling;
+  if (box.style.maxHeight === "120px") {
+    box.style.maxHeight = "none";
+    btn.textContent = "折りたたむ ▲";
+  } else {
+    box.style.maxHeight = "120px";
+    btn.textContent = "全文を表示 ▼";
+  }
+}
+
+// 初期化
+renderToc();
+renderDetails();
+</script>
+</body>
+</html>
